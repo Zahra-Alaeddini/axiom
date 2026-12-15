@@ -63,13 +63,18 @@ fn start_backend(app: &tauri::App<tauri::Wry>) -> Result<(), String> {
     Ok(())
 }
 
+
 fn stop_backend(app_handle: &tauri::AppHandle) {
     let state = app_handle.state::<BackendProcess>();
-    if let Ok(mut guard) = state.0.lock() {
-        if let Some(mut child) = guard.take() {
-            let _ = child.kill();
-            let _ = child.wait();
-        }
+
+    let mut guard = match state.0.lock() {
+        Ok(guard) => guard,
+        Err(_) => return,
+    };
+
+    if let Some(mut child) = guard.take() {
+        let _ = child.kill();
+        let _ = child.wait();
     }
 }
 
